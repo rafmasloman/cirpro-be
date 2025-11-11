@@ -1,4 +1,4 @@
-package config
+package utils
 
 import (
 	"fmt"
@@ -8,14 +8,15 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 )
 
-func CreateJwtToken(username string) (string, error) {
-	claims := jwt.RegisteredClaims{
-		ExpiresAt: jwt.NewNumericDate(time.Unix(1516239022, 0)),
+func CreateJwtToken(id string) (string, error) {
+	claims := jwt.MapClaims{
+		"id":  id,
+		"exp": jwt.NewNumericDate(time.Unix(1516239022, 0)),
 	}
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
 
-	ss, err := token.SignedString(os.Getenv("SECRET_KEY"))
+	ss, err := token.SignedString([]byte(os.Getenv("SECRET_KEY")))
 
 	if err != nil {
 		return "", fmt.Errorf("failed to parse token %v", err)

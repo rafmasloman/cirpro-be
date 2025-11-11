@@ -1,10 +1,11 @@
 package usecase
 
 import (
-	"cirpro-be/internal/config"
 	"cirpro-be/internal/model"
 	"cirpro-be/internal/repository"
+	"cirpro-be/internal/utils"
 	"fmt"
+	"strconv"
 
 	"golang.org/x/crypto/bcrypt"
 )
@@ -13,7 +14,10 @@ type AuthUsecaseImpl struct {
 	repo *repository.UserRepositoryImpl
 }
 
-type Authusecase interface{}
+type AuthUsecase interface {
+	Register(dto model.RegisterUserRequest) error
+	Login(dto model.LoginUserRequest) (*string, error)
+}
 
 func NewAuthUsecase(repo *repository.UserRepositoryImpl) *AuthUsecaseImpl {
 	return &AuthUsecaseImpl{
@@ -67,9 +71,16 @@ func (u AuthUsecaseImpl) Login(dto model.LoginUserRequest) (*string, error) {
 		return nil, fmt.Errorf("Username or password invalid %v", err)
 	}
 
-	token, err := config.CreateJwtToken(user.Username)
+	fmt.Println("username = ", user.Username)
+
+	var userId = strconv.FormatUint(uint64(user.ID), 10)
+
+	token, err := utils.CreateJwtToken(userId)
+
+	fmt.Println("token : ", token)
 
 	if err != nil {
+		fmt.Errorf("error parse token : ", err)
 		return nil, err
 	}
 
